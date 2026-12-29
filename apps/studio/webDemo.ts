@@ -1,11 +1,13 @@
 /// <reference types="vite/client" />
 import {
   compare,
+  span,
   type Comparison,
   type Graph,
   type Snapshot,
   type Trace,
 } from "../../packages/core/model";
+import type { ImportedProject } from "./projectWorker";
 
 export const webDemo = import.meta.env.MODE === "web-demo";
 
@@ -18,6 +20,67 @@ export type WebDemoData = {
 let demo: Promise<WebDemoData> | undefined;
 let revision = 1;
 let comparisons: Comparison[] = [];
+const imported = new Set<string>();
+const seenSpans = new Map<string, Set<string>>();
+
+export const isImportedProject = (snapshot: string) => imported.has(snapshot);
+
+export function receivePreviewSpans(
+  data: WebDemoData,
+  snapshot: string,
+  input: unknown,
+) {
+  const project = data.projects.find((project) => project.id === snapshot);
+  if (
+    !project ||
+    !imported.has(snapshot) ||
+    !Array.isArray(input) ||
+    input.length > 64
+  )
+    return;
+  const graph = data.graphs[snapshot];
+  const symbols = new Set(graph.nodes.map((item) => item.id));
+  const ids = seenSpans.get(snapshot) ?? new Set<string>();
+  seenSpans.set(snapshot, ids);
+  for (const value of input) {
+    const parsed = span.safeParse(value);
+    if (!parsed.success) continue;
+    const step = parsed.data;
+    if (
+      step.project !== project.project ||
+      step.snapshot !== snapshot ||
+      !symbols.has(step.symbol) ||
+      ids.has(step.id) ||
+      (step.kind === "action") === !!step.parent
+    )
+      continue;
+    let trace = data.sessions.find(
+      (trace) => trace.snapshot === snapshot && trace.id === step.trace,
+    );
+    if (!trace) {
+      trace = { id: step.trace, snapshot, spans: [] };
+      data.sessions.unshift(trace);
+      const older = data.sessions
+        .filter((trace) => trace.snapshot === snapshot)
+        .slice(64);
+      for (const removed of older) {
+        data.sessions.splice(data.sessions.indexOf(removed), 1);
+        for (const span of removed.spans) ids.delete(span.id);
+        comparisons = comparisons.filter(
+          (pair) => pair.a !== removed.id && pair.b !== removed.id,
+        );
+      }
+    }
+    if (trace.spans.length >= 128) continue;
+    trace.spans.push(step);
+    trace.spans.sort((a, b) => a.started - b.started);
+    ids.add(step.id);
+    comparisons = comparisons.filter(
+      (pair) => pair.a !== trace.id && pair.b !== trace.id,
+    );
+    revision++;
+  }
+}
 
 export async function webDemoRequest(
   route: string,
@@ -48,6 +111,18 @@ export async function webDemoRequest(
     };
   }
   if (resource === "graph" && data.graphs[id]) return data.graphs[id];
+  if (resource === "import" && method === "POST") {
+    const { snapshot, graph } = body as ImportedProject;
+    data.projects.unshift(snapshot);
+    data.graphs[snapshot.id] = graph;
+    imported.add(snapshot.id);
+    revision++;
+    return snapshot;
+  }
+  if (resource === "preview-spans" && method === "POST") {
+    receivePreviewSpans(data, id, body);
+    return null;
+  }
   if (resource === "compare" && method === "POST") {
     const { a, b } = body as { a: string; b: string };
     const left = data.sessions.find((trace) => trace.id === a);
@@ -109,16 +184,25 @@ export async function webDemoRequest(
         .map((item) => item.id),
     );
     data.projects = data.projects.filter((item) => !snapshots.has(item.id));
-    const removed = new Set(
-      data.sessions
-        .filter(
-          (trace) =>
-            snapshots.has(trace.snapshot) ||
-            (resource === "traces" && trace.id === id),
-        )
-        .map((trace) => trace.id),
+    for (const snapshot of snapshots) {
+      delete data.graphs[snapshot];
+      seenSpans.delete(snapshot);
+      if (imported.delete(snapshot))
+        void import("./projectClient").then(({ forgetProject }) =>
+          forgetProject(snapshot),
+        );
+    }
+    const removedTraces = data.sessions.filter(
+      (trace) =>
+        snapshots.has(trace.snapshot) ||
+        (resource === "traces" && trace.id === id),
     );
+    const removed = new Set(removedTraces.map((trace) => trace.id));
     data.sessions = data.sessions.filter((trace) => !removed.has(trace.id));
+    for (const trace of removedTraces) {
+      const ids = seenSpans.get(trace.snapshot);
+      if (ids) for (const step of trace.spans) ids.delete(step.id);
+    }
     comparisons = comparisons.filter(
       (pair) =>
         !removed.has(pair.a) &&

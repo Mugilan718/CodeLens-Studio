@@ -163,12 +163,13 @@ export function Help({
           </article>
           <article className="work-card help-step">
             <h3>
-              <FolderOpen aria-hidden="true" /> Connect your own app
+              <FolderOpen aria-hidden="true" />{" "}
+              {webDemo ? "Open your own app" : "Connect your own app"}
             </h3>
             <p>
-              Analyze a local project, configure the CodeLens plugin, and run
-              your development server. Open the setup instructions for the
-              commands and configuration.
+              {webDemo
+                ? "In Projects, choose a folder or ZIP to inspect JavaScript or TypeScript. Open Live trace and select Run preview for a supported React front end."
+                : "Analyze a local project, configure the CodeLens plugin, and run your development server. Open the setup instructions for the commands and configuration."}
             </p>
             <button onClick={connect}>
               Open project setup <ArrowRight aria-hidden="true" />

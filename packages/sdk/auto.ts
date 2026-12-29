@@ -4,8 +4,12 @@ import { isRenderProp } from "../core/jsx";
 
 // This binding exists only during the synchronous part of a call. Transformed
 // functions take a lexical copy before their first await.
-export function automatic(config: Config, endpoints: string[]) {
-  const action = browser(config, endpoints);
+export function automatic(
+  config: Config,
+  endpoints: string[],
+  deliver?: Parameters<typeof browser>[2],
+) {
+  const action = browser(config, endpoints, deliver);
   let frame: Scope | undefined;
   function enter<T>(scope: Scope, fn: () => T) {
     const parent = frame;

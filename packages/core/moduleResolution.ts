@@ -1,14 +1,18 @@
-import fs from "node:fs";
-import path from "node:path";
 import ts from "typescript";
 
 type Resolution = { file?: string; alias?: boolean };
 type Resolver = (file: string, specifier: string) => Resolution;
 
+export type VirtualPath = Pick<
+  typeof import("node:path").posix,
+  "dirname" | "join" | "resolve" | "matchesGlob"
+>;
+
 export function createModuleResolver(
-  root: string,
   sources: Map<string, string>,
   jsonFiles: Set<string>,
+  readConfigSource: (file: string) => string | undefined,
+  virtualPath: VirtualPath,
   notes: string[],
   checkBudget: () => void,
 ) {
@@ -16,9 +20,9 @@ export function createModuleResolver(
   const directories = new Set(["/"]);
   for (const file of [...sources.keys(), ...jsonFiles]) {
     for (
-      let dir = path.posix.dirname(file);
+      let dir = virtualPath.dirname(file);
       !directories.has(dir);
-      dir = path.posix.dirname(dir)
+      dir = virtualPath.dirname(dir)
     )
       directories.add(dir);
   }
@@ -41,13 +45,10 @@ export function createModuleResolver(
     )
       return;
     try {
-      const full = path.join(root, file);
-      const real = fs.realpathSync(full);
-      if (path.relative(root, real).split(path.sep).join("/") !== file.slice(1))
-        return;
-      const size = fs.statSync(real).size;
+      const text = readConfigSource(file);
+      if (text === undefined) return;
+      const size = new TextEncoder().encode(text).length;
       if (size > 128 * 1024 || configBytes + size > 1024 * 1024) return;
-      const text = fs.readFileSync(real, "utf8");
       configBytes += size;
       configs.set(file, text);
       return text;
@@ -62,10 +63,10 @@ export function createModuleResolver(
     readFile: readConfig,
     readDirectory(dir, extensions, excludes, includes) {
       function matches(file: string, pattern: string) {
-        const absolute = path.posix.resolve(dir, pattern);
+        const absolute = virtualPath.resolve(dir, pattern);
         if (directories.has(absolute))
           return absolute === "/" || file.startsWith(absolute + "/");
-        return path.posix.matchesGlob(file, absolute);
+        return virtualPath.matchesGlob(file, absolute);
       }
       const prefix = dir === "/" ? "/" : dir.replace(/\/$/, "") + "/";
       return [...sources.keys()].filter((file) => {
@@ -108,7 +109,7 @@ export function createModuleResolver(
       if (found && sources.has(found)) return { file: found };
       if (specifier.startsWith(".")) {
         // Preserve previously supported extensionless imports of module files.
-        const base = path.posix.join(path.posix.dirname(file), specifier);
+        const base = virtualPath.join(virtualPath.dirname(file), specifier);
         const fallback = [".mjs", ".cjs", ".mts", ".cts"]
           .flatMap((ext) => [base + ext, base + "/index" + ext])
           .find((candidate) => sources.has(candidate));
@@ -146,7 +147,7 @@ export function createModuleResolver(
     const parsed = ts.parseJsonConfigFileContent(
       config,
       configHost,
-      path.posix.dirname(file),
+      virtualPath.dirname(file),
       { allowJs: true },
       file,
       undefined,

@@ -39,7 +39,8 @@ import { ProjectSetup } from "./ProjectSetup";
 import { Help } from "./Help";
 import { Workspace } from "./Workspace";
 import { recordedValue, spanLabel as label } from "./traceFormat";
-import { webDemo, webDemoRequest } from "./webDemo";
+import { isImportedProject, webDemo, webDemoRequest } from "./webDemo";
+import { BrowserPreview, ProjectImport } from "./BrowserProject";
 import {
   assemble,
   type Graph,
@@ -153,6 +154,7 @@ function App() {
   );
   const project = projects.find((p) => p.id === id) || projects[0];
   const sid = project?.id;
+  const browserProject = !!sid && isImportedProject(sid);
   const projectId = project?.project;
   const versions = useMemo(
     () => projects.filter((p) => p.project === projectId),
@@ -450,9 +452,9 @@ function App() {
       </header>
       {webDemo && (
         <div className="web-demo-banner">
-          Explore recorded sample apps.{" "}
+          Open your own project or explore recorded samples.{" "}
           <a href="https://github.com/Mugilan718/CodeLens-Studio/releases/tag/v1.0.0">
-            Run CodeLens locally to trace your own app
+            Local setup for full-stack apps
           </a>
           .
         </div>
@@ -484,8 +486,17 @@ function App() {
           className="projects"
         >
           <div className="projects-heading">
-            <h1>{webDemo ? "Sample projects" : "Local projects"}</h1>
+            <h1>{webDemo ? "Projects" : "Local projects"}</h1>
           </div>
+          {webDemo && (
+            <ProjectImport
+              onImport={async (imported) => {
+                const snapshot = await request("import", imported);
+                await refresh();
+                change(snapshot, 0, true);
+              }}
+            />
+          )}
           <ProjectSetup
             webDemo={webDemo}
             sample={sample}
@@ -537,7 +548,7 @@ function App() {
                       <p>
                         {p.files} files ·{" "}
                         {sessions.some((t) => t.snapshot === p.id)
-                          ? webDemo
+                          ? webDemo && !isImportedProject(p.id)
                             ? "Sample recordings"
                             : "Traced"
                           : p.url
@@ -709,73 +720,88 @@ function App() {
             )}
             {tab === 1 && (
               <section className="scroll work-view">
-                <section
-                  className="work-card trace-capture"
-                  aria-labelledby="capture-heading"
-                >
-                  <div className="section-heading">
-                    <h2 id="capture-heading">
-                      {webDemo ? "Sample recordings" : "Capture"}
-                    </h2>
-                    <p
-                      className={
-                        "record-status" +
-                        (project.recording && project.url ? " recording" : "")
-                      }
-                      role="status"
-                    >
-                      {webDemo && traces.some((trace) => trace.snapshot === sid)
-                        ? "Recorded sample"
-                        : project.url
-                          ? project.recording
-                            ? "Listening for instrumented actions"
-                            : "Recording paused"
-                          : "Static snapshot"}
-                    </p>
-                  </div>
-                  <div className="bar trace-actions">
-                    {versions
-                      .filter((p) => p.url)
-                      .map((p) => (
-                        <a
-                          key={p.id}
-                          href={p.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          title={p.url}
-                        >
-                          Open {p.version} <ExternalLink />
-                        </a>
-                      ))}
-                    {webDemo ? (
-                      traces.some((trace) => trace.snapshot === project.id) && (
-                        <button
-                          onClick={() => void replayDemo(project.id, true)}
-                        >
-                          Replay {project.version} recording
-                        </button>
-                      )
-                    ) : project.url ? (
-                      <button
-                        className="record-button"
-                        onClick={() =>
-                          request("record/" + sid, {
-                            enabled: !project.recording,
-                          })
-                            .then(refresh)
-                            .catch(failure)
+                {browserProject ? (
+                  <BrowserPreview
+                    key={sid}
+                    snapshot={project.id}
+                    onSpans={(spans) => {
+                      void request("preview-spans/" + sid, spans)
+                        .then(refresh)
+                        .catch(failure);
+                    }}
+                  />
+                ) : (
+                  <section
+                    className="work-card trace-capture"
+                    aria-labelledby="capture-heading"
+                  >
+                    <div className="section-heading">
+                      <h2 id="capture-heading">
+                        {webDemo ? "Sample recordings" : "Capture"}
+                      </h2>
+                      <p
+                        className={
+                          "record-status" +
+                          (project.recording && project.url ? " recording" : "")
                         }
+                        role="status"
                       >
-                        {project.recording
-                          ? "■ Stop recording"
-                          : "● Start recording"}{" "}
-                        {project.version}
-                      </button>
-                    ) : (
-                      <p>Static only. Configure an origin and SDK first.</p>
-                    )}
-                  </div>
-                </section>
+                        {webDemo &&
+                        traces.some((trace) => trace.snapshot === sid)
+                          ? "Recorded sample"
+                          : project.url
+                            ? project.recording
+                              ? "Listening for instrumented actions"
+                              : "Recording paused"
+                            : "Static snapshot"}
+                      </p>
+                    </div>
+                    <div className="bar trace-actions">
+                      {versions
+                        .filter((p) => p.url)
+                        .map((p) => (
+                          <a
+                            key={p.id}
+                            href={p.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            title={p.url}
+                          >
+                            Open {p.version} <ExternalLink />
+                          </a>
+                        ))}
+                      {webDemo ? (
+                        traces.some(
+                          (trace) => trace.snapshot === project.id,
+                        ) && (
+                          <button
+                            onClick={() => void replayDemo(project.id, true)}
+                          >
+                            Replay {project.version} recording
+                          </button>
+                        )
+                      ) : project.url ? (
+                        <button
+                          className="record-button"
+                          onClick={() =>
+                            request("record/" + sid, {
+                              enabled: !project.recording,
+                            })
+                              .then(refresh)
+                              .catch(failure)
+                          }
+                        >
+                          {project.recording
+                            ? "■ Stop recording"
+                            : "● Start recording"}{" "}
+                          {project.version}
+                        </button>
+                      ) : (
+                        <p>Static only. Configure an origin and SDK first.</p>
+                      )}
+                    </div>
+                  </section>
+                )}
                 {traces.length > 0 && (
                   <section
                     className="work-card trace-sessions"
@@ -837,11 +863,15 @@ function App() {
                   <div className="empty">
                     <Activity aria-hidden="true" />
                     <h2>
-                      {webDemo ? "No sample recordings" : "No traces yet"}
+                      {webDemo && !browserProject
+                        ? "No sample recordings"
+                        : "No traces yet"}
                     </h2>
-                    {webDemo
-                      ? "Choose a recorded sample in Projects."
-                      : "Open the connected app and perform an instrumented action."}
+                    {browserProject
+                      ? "Interact with the preview to record an action."
+                      : webDemo
+                        ? "Choose a recorded sample in Projects."
+                        : "Open the connected app and perform an instrumented action."}
                   </div>
                 )}
                 {t && trace && (

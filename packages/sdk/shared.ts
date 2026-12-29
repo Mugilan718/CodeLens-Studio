@@ -6,13 +6,17 @@ export type Config = {
   token: string;
 };
 export type Context = { trace: string; parent?: string };
-export function reporter(config: Config) {
+export function reporter(config: Config, deliver?: (batch: Span[]) => void) {
   const queue: Span[] = [];
   let pending = false,
     inflight = 0;
   function flush() {
     pending = false;
     const batch = queue.splice(0, 64);
+    if (deliver) {
+      deliver(batch);
+      return;
+    }
     if (inflight >= 4) return;
     inflight++;
     try {

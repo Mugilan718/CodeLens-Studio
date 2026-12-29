@@ -1365,6 +1365,24 @@ summary {
   margin-inline-start: auto;
   white-space: nowrap;
 }
+.browser-import p,
+.project-preview p {
+  margin-block: 6px;
+  color: var(--muted);
+}
+.browser-import .bar,
+.project-preview .bar {
+  flex-wrap: wrap;
+  margin-block: 10px;
+}
+.project-preview iframe {
+  width: 100%;
+  min-height: 330px;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+}
 .project-snapshots {
   list-style: none;
   padding: 0;

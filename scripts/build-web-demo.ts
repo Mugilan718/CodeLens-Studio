@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { build } from "vite";
+import { build as bundleRuntime } from "esbuild";
 import type { WebDemoData } from "../apps/studio/webDemo";
 
 const port = Number(process.env.WEB_DEMO_PORT || 4930);
@@ -148,6 +149,16 @@ try {
       build: { outDir: output, emptyOutDir: true },
     });
     await writeFile(resolve(output, "recordings.json"), json);
+    await bundleRuntime({
+      entryPoints: ["apps/studio/previewRuntime.ts"],
+      outfile: resolve(output, "assets/preview-runtime.js"),
+      format: "iife",
+      globalName: "CodeLensPreview",
+      bundle: true,
+      minify: true,
+      legalComments: "inline",
+      define: { "process.env.NODE_ENV": '"production"' },
+    });
     await writeFile(resolve(output, ".nojekyll"), "");
     console.log(
       `Built web demo with ${projects.length} snapshots and ${sessions.length} recorded actions.`,

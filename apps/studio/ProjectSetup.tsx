@@ -47,7 +47,8 @@ export function ProjectSetup({
       </div>
       <details className="setup-guide" open={revealGuide || undefined}>
         <summary>
-          <Terminal aria-hidden="true" /> Connect your own project
+          <Terminal aria-hidden="true" />{" "}
+          {webDemo ? "Run CodeLens locally" : "Connect your own project"}
         </summary>
         <p>
           Studio reads source during analysis. Run only local projects you

@@ -1,6 +1,10 @@
 import { reporter, type Config, type Context } from "./shared";
-export function browser(config: Config, endpoints: string[]) {
-  const start = reporter(config);
+export function browser(
+  config: Config,
+  endpoints: string[],
+  deliver?: Parameters<typeof reporter>[1],
+) {
+  const start = reporter(config, deliver);
   function scope(ctx: Context): Scope {
     return {
       run<T>(symbol: string, fn: (child: Scope) => T): T {
