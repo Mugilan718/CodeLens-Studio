@@ -1353,12 +1353,17 @@ summary {
 .project-card-heading {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
   padding-bottom: 12px;
 }
 .project-card-heading h3 {
   font-size: 15px;
   overflow-wrap: anywhere;
+}
+.project-source {
+  margin-inline-start: auto;
+  white-space: nowrap;
 }
 .project-snapshots {
   list-style: none;

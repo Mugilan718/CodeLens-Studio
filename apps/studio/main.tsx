@@ -129,6 +129,7 @@ function App() {
   const [setupRequested, setSetupRequested] = useState(false);
   const showHelp = tab === helpTab;
   const content = useRef<HTMLElement>(null);
+  const explorer = useRef<HTMLElement>(null);
   const [filter, filterSessions] = useState("");
   const [compact, setCompact] = useState(narrowWorkspace.matches);
   const [explorerOverride, setExplorerOverride] = useState<boolean>();
@@ -255,7 +256,7 @@ function App() {
   function focusWorkspace() {
     requestAnimationFrame(() => content.current?.focus());
   }
-  function change(p: Snapshot, view = 0) {
+  function change(p: Snapshot, view = 0, openSource = false) {
     choose(p.id);
     session("");
     left("");
@@ -263,7 +264,12 @@ function App() {
     result(undefined);
     filterSessions("");
     navigate(view);
-    if (tab === 3 || showHelp || !project) focusWorkspace();
+    if (openSource) {
+      setExplorerOverride(true);
+      requestAnimationFrame(() => explorer.current?.focus());
+    } else if (tab === 3 || showHelp || !project) {
+      focusWorkspace();
+    }
   }
   function pick(n: Item) {
     select(n.id);
@@ -504,6 +510,15 @@ function App() {
                     <h3>{latest.name}</h3>
                     <small>{latest.stack || "JS/TS"}</small>
                   </div>
+                  {webDemo && (
+                    <button
+                      className="project-source"
+                      aria-label={`View source for ${latest.name}`}
+                      onClick={() => change(latest, 0, true)}
+                    >
+                      <FileCode2 aria-hidden="true" /> View source
+                    </button>
+                  )}
                 </div>
                 <ul
                   className="project-snapshots"
@@ -563,6 +578,8 @@ function App() {
             id="source-explorer"
             className="explorer"
             aria-label="Source explorer"
+            ref={explorer}
+            tabIndex={-1}
             hidden={!showExplorer}
           >
             <div className="explorer-heading">
