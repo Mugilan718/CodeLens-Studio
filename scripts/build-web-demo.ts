@@ -42,17 +42,36 @@ try {
     channel: process.env.BROWSER_CHANNEL || "chrome",
   });
   try {
-    const page = await browser.newPage();
-    for (const [offset, actions] of [
-      [1, ["Add to cart", "Checkout fixed basket"]],
-      [2, ["Add to cart", "Checkout fixed basket"]],
-      [3, ["Receive", "Fail"]],
-      [4, ["Dispatch"]],
-    ] as const) {
+    async function sample(offset: number) {
+      const page = await browser.newPage();
       await page.goto(origin(offset));
-      for (const action of actions)
-        await page.getByRole("button", { name: action, exact: true }).click();
+      return page;
     }
+    for (const [offset, total] of [
+      [1, 1180],
+      [2, 1062],
+    ]) {
+      const page = await sample(offset);
+      await page
+        .getByRole("button", { name: "Add to cart", exact: true })
+        .click();
+      await page.getByText("Cart · 1 items", { exact: true }).waitFor();
+      await page
+        .getByRole("button", { name: "Checkout fixed basket", exact: true })
+        .click();
+      await page.getByText(`Total ₹${total}`, { exact: true }).waitFor();
+    }
+    const parcelPage = await sample(3);
+    await parcelPage.getByRole("button", { name: "Fail", exact: true }).click();
+    await parcelPage
+      .getByRole("button", { name: "Receive", exact: true })
+      .click();
+    await parcelPage.getByText("Received 1", { exact: true }).waitFor();
+    const dispatchPage = await sample(4);
+    await dispatchPage
+      .getByRole("button", { name: "Dispatch", exact: true })
+      .click();
+    await dispatchPage.getByText("Completed 1", { exact: true }).waitFor();
     async function api(path: string) {
       const result = await fetch(origin() + "/api/" + path, {
         headers: { Authorization: "Bearer " + key },
@@ -65,9 +84,22 @@ try {
         WebDemoData,
         "projects" | "sessions"
       >;
-      const total = (value: number) =>
-        state.sessions.some((trace) =>
-          trace.spans.some((span) => span.total === value),
+      const completed = (
+        trace: WebDemoData["sessions"][number],
+        code: number,
+        total?: number,
+      ) =>
+        trace.spans.some(
+          (span) => span.kind === "action" && span.status === "ok",
+        ) &&
+        trace.spans.some(
+          (span) => span.kind === "http-client" && span.http === code,
+        ) &&
+        trace.spans.some(
+          (span) =>
+            span.kind === "http-server" &&
+            span.http === code &&
+            (total === undefined || span.total === total),
         );
       const sampleTraces = (name: string) =>
         state.sessions.filter((trace) =>
@@ -79,15 +111,13 @@ try {
       const parcel = sampleTraces("Parcel desk"),
         dispatch = sampleTraces("Dispatch Board");
       if (
-        total(1180) &&
-        total(1062) &&
-        parcel.some((trace) => trace.spans.some((span) => span.http === 201)) &&
+        state.sessions.some((trace) => completed(trace, 200, 1180)) &&
+        state.sessions.some((trace) => completed(trace, 200, 1062)) &&
+        parcel.some((trace) => completed(trace, 201)) &&
         parcel.some((trace) =>
           trace.spans.some((span) => span.status === "error"),
         ) &&
-        dispatch.some((trace) =>
-          trace.spans.some((span) => span.kind === "http-server"),
-        )
+        dispatch.some((trace) => completed(trace, 202))
       )
         return state;
     });
