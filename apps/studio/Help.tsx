@@ -56,10 +56,12 @@ export function Help({
   contentRef,
   trySample,
   connect,
+  webDemo = false,
 }: {
   contentRef: Ref<HTMLElement>;
   trySample?: () => void;
   connect: () => void;
+  webDemo?: boolean;
 }) {
   const [filter, setFilter] = useState("");
   const query = filter.trim().toLowerCase();
@@ -79,7 +81,11 @@ export function Help({
       <header className="help-header">
         <div>
           <h1>Help</h1>
-          <p>Record your first trace or find answers while you work.</p>
+          <p>
+            {webDemo
+              ? "Explore the bundled recordings or find answers while you work."
+              : "Record your first trace or find answers while you work."}
+          </p>
         </div>
         <nav className="help-links" aria-label="Help topics">
           <a href="#help-guide">How to use</a>
@@ -97,21 +103,29 @@ export function Help({
         <div className="help-guide-grid">
           <article className="work-card help-step">
             <h3>
-              <Activity aria-hidden="true" /> Record a sample trace
+              <Activity aria-hidden="true" />{" "}
+              {webDemo ? "Explore a sample trace" : "Record a sample trace"}
             </h3>
-            <ol>
-              <li>
-                In Live trace, choose <strong>Open Automatic</strong> to open
-                Parcel Desk.
-              </li>
-              <li>
-                Click <strong>Receive</strong> in the app, then return to
-                Studio.
-              </li>
-              <li>
-                Select a step in the execution timeline to see its source.
-              </li>
-            </ol>
+            {webDemo ? (
+              <p>
+                Open Parcel Desk to inspect recorded actions. Choose a step in
+                the timeline to see its source.
+              </p>
+            ) : (
+              <ol>
+                <li>
+                  In Live trace, choose <strong>Open Automatic</strong> to open
+                  Parcel Desk.
+                </li>
+                <li>
+                  Click <strong>Receive</strong> in the app, then return to
+                  Studio.
+                </li>
+                <li>
+                  Select a step in the execution timeline to see its source.
+                </li>
+              </ol>
+            )}
             {trySample ? (
               <button className="primary" onClick={trySample}>
                 Try Parcel Desk <ArrowRight aria-hidden="true" />
@@ -139,7 +153,9 @@ export function Help({
               <GitCompareArrows aria-hidden="true" /> Compare two runs
             </h3>
             <p>
-              Record the same action in two versions of your app. In{" "}
+              {webDemo
+                ? "Choose the Field Supply sample to compare its recorded checkouts. In "
+                : "Record the same action in two versions of your app. In "}
               <strong>Compare</strong>, pick a baseline and a candidate, then
               choose <strong>Compare sessions</strong>. Use{" "}
               <strong>Show unchanged</strong> to reveal matching steps.

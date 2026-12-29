@@ -6,10 +6,12 @@ export function ProjectSetup({
   sample,
   openSample,
   revealGuide = false,
+  webDemo = false,
 }: {
   sample?: Snapshot;
   openSample: (snapshot: Snapshot) => void;
   revealGuide?: boolean;
+  webDemo?: boolean;
 }) {
   return (
     <section className="project-setup" aria-labelledby="project-setup-title">
@@ -19,7 +21,12 @@ export function ProjectSetup({
           <h3>
             <Activity aria-hidden="true" /> Try a sample trace
           </h3>
-          {sample ? (
+          {sample && webDemo ? (
+            <p>
+              Open the recorded Parcel Desk trace to follow a React action to
+              its Express route.
+            </p>
+          ) : sample ? (
             <p>
               Open Parcel Desk from Live trace and click{" "}
               <strong>Receive</strong> to follow a React action to its Express

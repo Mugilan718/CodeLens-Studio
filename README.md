@@ -2,6 +2,12 @@
 
 Explore local JavaScript and TypeScript projects, inspect instrumented React and Express interactions, and compare recorded behavior across source snapshots. No cloud account, AI key or payment required.
 
+## Try in your browser
+
+Open the [CodeLens Studio browser demo](https://mugilan718.github.io/CodeLens-Studio/). It includes recorded Field Supply, Parcel Desk, and Dispatch Board actions. Explore the source, play a trace on the Architecture map, or compare the two Field Supply checkouts and download a retest report. Replaying, comparing, or removing sample recordings applies only to the current browser tab. Reload to restore the original samples. Follow the local setup below to trace your own applications.
+
+To rebuild the browser demo, run `npm run demo:web` with Chrome installed (or set `BROWSER_CHANNEL=msedge`). It records the bundled apps using the local collector, then writes a static site to `output/web-demo`. GitHub Pages publishes the generated site from `gh-pages`.
+
 ## Start
 
 Tested with Windows x64, Node 24.18, npm 11 and Chrome. Run these commands in the repository root. On Windows with PowerShell script restrictions use npm.cmd.

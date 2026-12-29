@@ -9,6 +9,7 @@ export function Changes({
   load,
   open,
   openCompare,
+  replay,
 }: {
   versions: Snapshot[];
   traces: Trace[];
@@ -16,6 +17,7 @@ export function Changes({
   load: (path: string) => Promise<Graph>;
   open: (g: Graph, id: string) => void;
   openCompare: (baseline: string, candidate: string) => void;
+  replay?: (snapshot: string) => void;
 }) {
   const [olderChoice, setOlder] = useState(versions[1]?.id || ""),
     [newerChoice, setNewer] = useState(versions[0]?.id || "");
@@ -82,6 +84,13 @@ export function Changes({
             </label>
           ))}
         </div>
+        {replay &&
+          newer &&
+          traces.some((trace) => trace.snapshot === newer) && (
+            <button onClick={() => replay(newer)}>
+              Replay candidate recording
+            </button>
+          )}
         <details className="trace-details">
           <summary>Snapshot coverage</summary>
           <p>

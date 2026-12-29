@@ -39,6 +39,7 @@ import { ProjectSetup } from "./ProjectSetup";
 import { Help } from "./Help";
 import { Workspace } from "./Workspace";
 import { recordedValue, spanLabel as label } from "./traceFormat";
+import { webDemo, webDemoRequest } from "./webDemo";
 import {
   assemble,
   type Graph,
@@ -56,6 +57,7 @@ async function request(
   body?: unknown,
   method = body ? "POST" : "GET",
 ) {
+  if (webDemo) return webDemoRequest(path, body, method);
   if (!key)
     key = (
       await (
@@ -145,7 +147,8 @@ function App() {
   const [showUnchanged, setShowUnchanged] = useState(false);
   const { projects, sessions, saved } = data;
   const sample = projects.find(
-    (snapshot) => snapshot.name === "Parcel desk · sample" && snapshot.url,
+    (snapshot) =>
+      snapshot.name === "Parcel desk · sample" && (webDemo || snapshot.url),
   );
   const project = projects.find((p) => p.id === id) || projects[0];
   const sid = project?.id;
@@ -281,6 +284,15 @@ function App() {
       " · " +
       short(t.id)
     );
+  }
+  async function replayDemo(snapshot: string, showSession = false) {
+    try {
+      const replayed = await request("replay/" + snapshot, {});
+      if (showSession) session(replayed.id);
+      await refresh();
+    } catch (error) {
+      failure(error as Error);
+    }
   }
   async function remove(type: string, id: string) {
     if (
@@ -421,21 +433,37 @@ function App() {
           >
             <span className="connection-dot" aria-hidden="true" />
             <span className="connection-label">
-              {offline ? "Disconnected" : "Local server"}
+              {offline
+                ? "Disconnected"
+                : webDemo
+                  ? "Browser demo"
+                  : "Local server"}
             </span>
           </span>
         </div>
       </header>
+      {webDemo && (
+        <div className="web-demo-banner">
+          Explore recorded sample apps.{" "}
+          <a href="https://github.com/Mugilan718/CodeLens-Studio/releases/tag/v1.0.0">
+            Run CodeLens locally to trace your own app
+          </a>
+          .
+        </div>
+      )}
       {(offline || notice) && (
         <div role="alert">
           {offline
-            ? "Collector unavailable. Start npm run dev and retry."
+            ? webDemo
+              ? "Could not load demo recordings. Refresh and try again."
+              : "Collector unavailable. Start npm run dev and retry."
             : notice}
         </div>
       )}
       {showHelp ? (
         <Help
           contentRef={content}
+          webDemo={webDemo}
           trySample={sample ? () => change(sample, 1) : undefined}
           connect={() => {
             navigate(3, true);
@@ -450,9 +478,10 @@ function App() {
           className="projects"
         >
           <div className="projects-heading">
-            <h1>Local projects</h1>
+            <h1>{webDemo ? "Sample projects" : "Local projects"}</h1>
           </div>
           <ProjectSetup
+            webDemo={webDemo}
             sample={sample}
             openSample={(snapshot) => change(snapshot, 1)}
             revealGuide={setupRequested}
@@ -492,11 +521,13 @@ function App() {
                       </button>
                       <p>
                         {p.files} files ·{" "}
-                        {p.url
-                          ? sessions.some((t) => t.snapshot === p.id)
-                            ? "Traced"
-                            : "Ready to trace"
-                          : "Static only"}
+                        {sessions.some((t) => t.snapshot === p.id)
+                          ? webDemo
+                            ? "Sample recordings"
+                            : "Traced"
+                          : p.url
+                            ? "Ready to trace"
+                            : "Static only"}
                       </p>
                     </li>
                   ))}
@@ -648,6 +679,7 @@ function App() {
                 traces={traces}
                 selected={comparisonSource}
                 load={request}
+                replay={webDemo ? replayDemo : undefined}
                 open={(g, id) => setSource({ g, id })}
                 openCompare={(baseline, candidate) => {
                   navigate(2);
@@ -665,7 +697,9 @@ function App() {
                   aria-labelledby="capture-heading"
                 >
                   <div className="section-heading">
-                    <h2 id="capture-heading">Capture</h2>
+                    <h2 id="capture-heading">
+                      {webDemo ? "Sample recordings" : "Capture"}
+                    </h2>
                     <p
                       className={
                         "record-status" +
@@ -673,11 +707,13 @@ function App() {
                       }
                       role="status"
                     >
-                      {project.url
-                        ? project.recording
-                          ? "Listening for instrumented actions"
-                          : "Recording paused"
-                        : "Static snapshot"}
+                      {webDemo && traces.some((trace) => trace.snapshot === sid)
+                        ? "Recorded sample"
+                        : project.url
+                          ? project.recording
+                            ? "Listening for instrumented actions"
+                            : "Recording paused"
+                          : "Static snapshot"}
                     </p>
                   </div>
                   <div className="bar trace-actions">
@@ -694,7 +730,15 @@ function App() {
                           Open {p.version} <ExternalLink />
                         </a>
                       ))}
-                    {project.url ? (
+                    {webDemo ? (
+                      traces.some((trace) => trace.snapshot === project.id) && (
+                        <button
+                          onClick={() => void replayDemo(project.id, true)}
+                        >
+                          Replay {project.version} recording
+                        </button>
+                      )
+                    ) : project.url ? (
                       <button
                         className="record-button"
                         onClick={() =>
@@ -775,8 +819,12 @@ function App() {
                 {!traces.length && (
                   <div className="empty">
                     <Activity aria-hidden="true" />
-                    <h2>No traces yet</h2>Open the connected app and perform an
-                    instrumented action.
+                    <h2>
+                      {webDemo ? "No sample recordings" : "No traces yet"}
+                    </h2>
+                    {webDemo
+                      ? "Choose a recorded sample in Projects."
+                      : "Open the connected app and perform an instrumented action."}
                   </div>
                 )}
                 {t && trace && (

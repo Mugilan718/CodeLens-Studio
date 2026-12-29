@@ -11,6 +11,7 @@
     "build": "tsc && node packages/sdk/build.mjs && vite build apps/studio",
     "dev": "tsx main.ts",
     "demo": "npm run build && tsx main.ts demo",
+    "demo:web": "npm run build && tsx scripts/build-web-demo.ts",
     "analyze": "tsx main.ts analyze",
     "test": "tsx --test tests/unit.ts tests/milestones.ts",
     "test:e2e": "npm run build && tsx tests/browser.ts && tsx tests/automatic.ts && tsx tests/dynamic.ts",
