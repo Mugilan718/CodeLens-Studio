@@ -8,6 +8,8 @@ Open the [CodeLens Studio browser demo](https://mugilan718.github.io/CodeLens-St
 
 Under **Projects**, choose a project folder or ZIP. CodeLens reads JavaScript and TypeScript into a browser-only snapshot. In **Live trace**, select **Run preview** to run a trusted React front end that uses React, React DOM, and local JavaScript, TypeScript, CSS, or JSON modules. Interact with the preview and select a recorded step to see its source. The preview uses a sandboxed iframe and does not install project dependencies or run project build scripts. Applications that need other npm dependencies, backend services, or custom Vite plugins can still be inspected as source and run using the local setup below. Imported projects and their recordings are cleared on reload.
 
+To try the full import workflow without your own project, click **Download sample React ZIP** in **Projects**, then import that ZIP and run the preview. Click **Count 0** to record the counter action and its helper call.
+
 To rebuild the browser demo, run `npm run demo:web` with Chrome installed (or set `BROWSER_CHANNEL=msedge`). It records the bundled apps using the local collector, then writes a static site to `output/web-demo`. GitHub Pages publishes the generated site from `gh-pages`.
 
 ## Start

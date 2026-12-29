@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright";
 import { build } from "vite";
 import { build as bundleRuntime } from "esbuild";
+import { zipSync } from "fflate";
 import type { WebDemoData } from "../apps/studio/webDemo";
 
 const port = Number(process.env.WEB_DEMO_PORT || 4930);
@@ -149,6 +150,26 @@ try {
       build: { outDir: output, emptyOutDir: true },
     });
     await writeFile(resolve(output, "recordings.json"), json);
+    const sampleFiles = [
+      "README.md",
+      "index.html",
+      "package.json",
+      "src/main.tsx",
+      "src/next.ts",
+      "src/style.css",
+    ];
+    const archiveFiles = Object.fromEntries(
+      await Promise.all(
+        sampleFiles.map(async (name) => [
+          `codelens-react-counter/${name}`,
+          await readFile(resolve("samples/react-counter", name)),
+        ]),
+      ),
+    );
+    await writeFile(
+      resolve(output, "assets/codelens-react-counter.zip"),
+      zipSync(archiveFiles),
+    );
     await bundleRuntime({
       entryPoints: ["apps/studio/previewRuntime.ts"],
       outfile: resolve(output, "assets/preview-runtime.js"),

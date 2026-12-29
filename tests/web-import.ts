@@ -8,26 +8,8 @@ import { chromium } from "playwright";
 
 const fixture = await mkdtemp(join(tmpdir(), "codelens-review-"));
 const project = join(fixture, "Reviewer React");
-const app = `import React, { useState } from 'react';
-import { createRoot } from 'react-dom/client';
-import { next } from './next';
-import './style.css';
-function ReviewerApp() {
-  const [count, setCount] = useState(0);
-  function increment() { setCount(next(count)); }
-  return <button onClick={increment}>Reviewer count {count}</button>;
-}
-createRoot(document.getElementById('root')!).render(<ReviewerApp />);`;
-const files = {
-  "index.html":
-    '<div id="root"></div><script type="module" src="/src/main.tsx"></script>',
-  "src/main.tsx": app,
-  "src/next.ts": "export function next(value: number) { return value + 1; }",
-  "src/style.css": "button { color: rgb(15, 32, 64); }",
-  "node_modules/ignored.js": "function neverRead() {}",
-  ".env": "IGNORED=fixture",
-};
 const archive = join(fixture, "Reviewer ZIP.zip");
+const downloaded = join(fixture, "codelens-react-counter.zip");
 const unsupported = join(fixture, "Backend example.zip");
 const mime: Record<string, string> = {
   ".js": "text/javascript",
@@ -56,6 +38,20 @@ const server = createServer(async (req, res) => {
 });
 
 try {
+  const sample = await Promise.all(
+    ["index.html", "src/main.tsx", "src/next.ts", "src/style.css"].map(
+      async (file) =>
+        [
+          file,
+          await readFile(resolve("samples/react-counter", file), "utf8"),
+        ] as const,
+    ),
+  );
+  const files = Object.fromEntries<string>([
+    ...sample,
+    ["node_modules/ignored.js", "function neverRead() {}"],
+    [".env", "IGNORED=fixture"],
+  ]);
   for (const [file, source] of Object.entries(files)) {
     const destination = join(project, file);
     await mkdir(resolve(destination, ".."), { recursive: true });
@@ -99,9 +95,17 @@ try {
     await page.goto(url);
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
+    await button("Projects").click();
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.getByRole("link", { name: "Download sample React ZIP" }).click(),
+    ]);
+    assert.equal(download.suggestedFilename(), "codelens-react-counter.zip");
+    await download.saveAs(downloaded);
     for (const [label, path] of [
       ["Choose project folder", project],
       ["Choose project ZIP", archive],
+      ["Choose project ZIP", downloaded],
     ]) {
       await button("Projects").click();
       const [chooser] = await Promise.all([
@@ -127,9 +131,15 @@ try {
       const frame = page.frameLocator(
         'iframe[title="Imported React project preview"]',
       );
-      const counter = frame.getByRole("button", { name: "Reviewer count 0" });
+      const counter = frame.getByRole("button", {
+        name: "Count 0",
+        exact: true,
+      });
       await counter.click();
-      const updated = frame.getByRole("button", { name: "Reviewer count 1" });
+      const updated = frame.getByRole("button", {
+        name: "Count 1",
+        exact: true,
+      });
       await updated.waitFor();
       assert.equal(
         await updated.evaluate((element) => getComputedStyle(element).color),
@@ -143,6 +153,13 @@ try {
       await page
         .getByRole("region", { name: "Source code for src/main.tsx" })
         .getByText(/function increment/)
+        .waitFor();
+      await page
+        .getByRole("button", { name: /next.*Source src\/next.ts/ })
+        .click();
+      await page
+        .getByRole("region", { name: "Source code for src/next.ts" })
+        .getByText(/return value \+ 1/)
         .waitFor();
       await button("Stop preview").click();
     }
@@ -165,7 +182,7 @@ try {
     assert.equal(await page.locator("iframe").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS folder and ZIP import, ignored files, source inspection, React preview, CSS, recorded action navigation, and static-only backend project handling",
+      "PASS sample ZIP download and import, folder and ZIP import, React preview, CSS, recorded action navigation, and static-only backend project handling",
     );
   } finally {
     await browser.close();

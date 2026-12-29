@@ -54,6 +54,12 @@ export function ProjectImport({
         <button disabled={busy} onClick={() => zip.current?.click()}>
           Choose project ZIP
         </button>
+        <a
+          href={`${import.meta.env.BASE_URL}assets/codelens-react-counter.zip`}
+          download="codelens-react-counter.zip"
+        >
+          Download sample React ZIP
+        </a>
         <input
           hidden
           type="file"
@@ -69,6 +75,10 @@ export function ProjectImport({
           onChange={(event) => void choose(event)}
         />
       </div>
+      <p>
+        To try the sample, import the downloaded ZIP, open Live trace, and
+        select Run preview.
+      </p>
       {busy && <p role="status">Analyzing source files…</p>}
       {error && <p role="alert">{error}</p>}
     </section>
