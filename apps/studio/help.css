@@ -1,0 +1,105 @@
+.help-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  padding: 28px clamp(14px, 4vw, 40px) 38px;
+}
+.help-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: 24px;
+  padding: clamp(17px, 3.5vw, 30px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(105deg, var(--accent-soft), var(--paper) 72%);
+}
+.help-header h1 {
+  margin-bottom: 5px;
+  font-size: clamp(29px, 4vw, 38px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.help-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.help-links a {
+  min-height: 34px;
+  font-weight: 650;
+  font-size: 12px;
+}
+.help-guide > h2 {
+  margin-bottom: 11px;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+}
+.help-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.help-step {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 9px;
+}
+.help-step h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.help-step h3 svg {
+  color: var(--green);
+}
+.help-step p,
+.help-step ol {
+  color: var(--muted);
+  font-size: 13px;
+}
+.help-step ol {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+.help-step li + li {
+  margin-top: 3px;
+}
+.help-step strong,
+.help-step code {
+  color: var(--ink);
+}
+.help-step button {
+  margin-top: auto;
+}
+.help-faq {
+  margin-top: 20px;
+}
+.help-faq details {
+  margin: 0;
+  padding: 8px 1px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.help-faq summary {
+  min-height: 28px;
+  color: var(--ink);
+}
+.help-faq details p {
+  max-width: 74ch;
+  margin: 5px 0 5px 15px;
+}
+.help-hint {
+  font-size: 13px;
+}
+@media (max-width: 680px) {
+  .help-guide-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

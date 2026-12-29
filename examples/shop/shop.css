@@ -1,0 +1,48 @@
+body {
+  font: 16px system-ui;
+  color: #173c2c;
+  background: #f6f4ef;
+}
+main {
+  margin: 8vh auto;
+  max-width: 470px;
+}
+small {
+  letter-spacing: 2px;
+  font-weight: bold;
+}
+.product {
+  margin-top: 24px;
+  background: #dedcd1;
+  display: grid;
+  place-items: center;
+  height: 320px;
+}
+.book {
+  background: #194b39;
+  transform: rotate(-12deg);
+  box-shadow:
+    8px 9px 0 #bbb69c,
+    15px 20px 24px #0003;
+  border-radius: 4px 12px 12px 4px;
+  color: #ecdc9c;
+  padding: 25px;
+  font: bold 32px Georgia;
+  width: 112px;
+  height: 164px;
+}
+.book small {
+  font: 10px system-ui;
+  display: block;
+  margin-top: 65px;
+}
+button {
+  background: #194b39;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 14px 20px;
+  cursor: pointer;
+  margin-right: 8px;
+  font-weight: bold;
+}

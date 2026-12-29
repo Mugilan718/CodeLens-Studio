@@ -1,0 +1,263 @@
+/* A light workspace with a dark source editor. */
+:root[data-theme="light"] {
+  color: #202b30;
+  background: #edf2f5;
+  color-scheme: light;
+  --ink: #202b30;
+  --muted: #57656b;
+  --line: #d6e0e7;
+  --paper: #fffefa;
+  --surface: #f3f7fa;
+  --work-bg: #edf2f5;
+  --accent: #19656b;
+  --accent-soft: #e1f1f1;
+  --green: #14695b;
+  --green-soft: #e4f3eb;
+
+  & button:hover,
+  & a:hover {
+    background: #eef2ef;
+    border-color: #abbab1;
+  }
+  & :focus-visible {
+    outline-color: var(--accent);
+  }
+  & .topbar {
+    background: #fffefa;
+    color: #173144;
+    border-color: var(--line);
+  }
+  & .brand > span:not(.brand-mark) {
+    color: #566b7b;
+  }
+  & .brand-mark {
+    color: #14666b;
+    background: #e4f3f1;
+    border-color: #c6dddf;
+    box-shadow: none;
+  }
+  & .topbar nav {
+    background: #edf3f6;
+    border-color: var(--line);
+  }
+  & .topbar nav button {
+    color: #405869;
+  }
+  & .topbar nav .active,
+  & .topbar nav button:hover {
+    color: #153d4b;
+    background: #fffefa;
+    border-color: #c9d8e1;
+    box-shadow: none;
+  }
+  & .topbar nav .active svg {
+    color: var(--accent);
+  }
+  & .topbar nav .active {
+    box-shadow: inset 0 -2px var(--accent);
+  }
+  & .topbar :focus-visible {
+    outline-color: var(--accent);
+  }
+  & .theme-toggle,
+  & .help-toggle {
+    color: #244756;
+    background: #f3f7fa;
+    border-color: #cbdce4;
+  }
+  & .theme-toggle:hover,
+  & .help-toggle:hover {
+    color: #173144;
+    background: #e7eff4;
+    border-color: #99b4c4;
+  }
+  & .connection {
+    color: #456072;
+  }
+  & .connection > .connection-dot {
+    box-shadow: 0 0 0 3px #86d7ad22;
+  }
+  & [role="alert"] {
+    color: #922f23;
+    background: #ffece5;
+  }
+  & .tree {
+    color: #425253;
+  }
+  & .tree.active {
+    color: #174754;
+    border-color: #c1dadf;
+    background: var(--accent-soft);
+  }
+  & main.projects,
+  & .workspace-content {
+    background: var(--work-bg);
+  }
+  & .heading {
+    background: var(--paper);
+  }
+  & .canvas {
+    border-color: #ccd7cf;
+    box-shadow: 0 3px 8px #22332308;
+    --thread-ok: #08783e;
+    --thread-error: #bd2343;
+    --thread-incomplete: #955700;
+    --thread-core: #c1ffdc;
+  }
+  & .canvas-name svg {
+    color: #50756c;
+  }
+  & .pan {
+    background:
+      radial-gradient(#a7bdca 0.8px, transparent 0.9px) 0 0 / 19px 19px,
+      #eaf1f5;
+  }
+  & .card {
+    border-color: #b7c6bc;
+    background: var(--paper);
+    box-shadow: 0 4px 9px #152a1f18;
+  }
+  & .card button + button {
+    border-top-color: #edf0ec;
+  }
+  & .card .file {
+    color: #233533;
+    background: #e3eef3;
+    border-bottom-color: #c8d7df;
+  }
+  & .card span {
+    color: #46756a;
+  }
+  & .card .route,
+  & .card .component,
+  & .file svg {
+    color: #127063;
+  }
+  & .card small {
+    color: #51645d;
+  }
+  & .card button:hover,
+  & .card .chosen {
+    background: #e5f1e9;
+    box-shadow: inset 3px 0 var(--green);
+  }
+  & .graph-link:not(.observed) {
+    stroke: #788795;
+    filter: none;
+  }
+  & .graph-link.inferred {
+    stroke: #a66621;
+  }
+  & .graph-link.selected {
+    stroke: #5e776f;
+  }
+  & .card .playback-node {
+    background: var(--green-soft);
+    color: var(--green);
+    box-shadow: inset 3px 0 var(--green);
+  }
+  & .card .playback-node[data-playback-status="error"] {
+    background: #ffe2e8;
+    color: #8d1832;
+    box-shadow: inset 3px 0 var(--thread-error);
+  }
+  & .legend.static::before {
+    border-color: #82948c;
+  }
+  & .legend.inferred::before {
+    border-color: #a66621;
+  }
+  & .note {
+    color: #38554a;
+    background: #eef4ec;
+    border-color: #d5e1d6;
+  }
+  & .note p {
+    color: #35463f;
+  }
+  & .source-panel {
+    border-color: #283a3a;
+  }
+  & .source-tab {
+    color: #eef4ee;
+    background: #293738;
+  }
+  & .source-tab small {
+    color: #c0cdc5;
+  }
+  & .source-scroll {
+    color: #e7ede7;
+    background: #182323;
+  }
+  & code i {
+    color: #a8bbb5;
+  }
+  & .source-panel:not([data-trace-status]) code .highlight {
+    background: #253533;
+    box-shadow: inset 2px 0 #799b90;
+  }
+  & .bar a,
+  & .primary {
+    color: #fffefa;
+    background: #186267;
+    border-color: #186267;
+    box-shadow: none;
+  }
+  & .bar a:hover,
+  & .primary:hover:not(:disabled) {
+    color: #fffefa;
+    background: #134c52;
+  }
+  & .record-status.recording::before {
+    background: #278674;
+  }
+  & .timeline {
+    border-color: #ccd8d0;
+  }
+  & .row.active[data-status="error"] {
+    background: #fce7df;
+  }
+  & .row.active[data-status="incomplete"] {
+    background: #fbefd9;
+  }
+  & .row em.error {
+    color: #9e3122;
+    background: #fce7df;
+  }
+  & .row em.incomplete {
+    color: #774912;
+    background: #fbefd9;
+  }
+  & .empty {
+    border-color: #bfcdc3;
+  }
+  & .empty svg {
+    color: #5b7468;
+  }
+  & .diff {
+    border-left-color: #bac6bd;
+  }
+  & .warning,
+  & .modified > small {
+    color: #79501a;
+  }
+  & .diff.modified {
+    border-left-color: #ab742b;
+  }
+  & .diff.added {
+    border-left-color: #36856a;
+  }
+  & .added > small {
+    color: #20614d;
+  }
+  & .diff.removed {
+    border-left-color: #b35b50;
+  }
+  & .removed > small {
+    color: #9b3e34;
+  }
+  & .project-icon {
+    color: #37665c;
+    background: #e4eee7;
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "name": "codelens-studio",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "tsc && node packages/sdk/build.mjs && vite build apps/studio",
+    "dev": "tsx main.ts",
+    "demo": "npm run build && tsx main.ts demo",
+    "analyze": "tsx main.ts analyze",
+    "test": "tsx --test tests/unit.ts tests/milestones.ts",
+    "test:e2e": "npm run build && tsx tests/browser.ts && tsx tests/automatic.ts && tsx tests/dynamic.ts",
+    "lint": "eslint .",
+    "format": "prettier --write apps packages examples tests main.ts"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "highlight.js": "^11.11.1",
+    "ignore": "^7.0.0",
+    "lucide-react": "^0.562.0",
+    "magic-string": "^1.5.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tsx": "^4.20.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "axe-core": "4.14.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^9",
+    "playwright": "^1.57",
+    "prettier": "^3",
+    "typescript-eslint": "^8"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@4.53.0"
+  }
+}
